@@ -8,13 +8,18 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.runtime.Composable
@@ -72,6 +77,13 @@ class MainActivity : ComponentActivity() {
 fun CalculateTips(modifier: Modifier = Modifier) {
     var valorTextField by remember{mutableStateOf("")}
     var porcentagemField by remember{ mutableStateOf("") }
+    var checkedState by remember { mutableStateOf(false) }
+    val gorjeta = calculateTip(
+        valorTextField.toDoubleOrNull() ?: 0.0,
+        porcentagemField.toDoubleOrNull() ?: 15.0,
+        checkedState
+    )
+
     Column(
         modifier = modifier
             .padding(horizontal = 30.dp),
@@ -83,6 +95,7 @@ fun CalculateTips(modifier: Modifier = Modifier) {
             value = valorTextField,
             onValueChange = {valorTextField = it},
             label = stringResource(R.string.total_da_conta),
+            leadingIcon = R.drawable.money,
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
         )
 
@@ -94,14 +107,24 @@ fun CalculateTips(modifier: Modifier = Modifier) {
             value = porcentagemField,
             onValueChange = {porcentagemField = it},
             label = stringResource(R.string.valor_da_taxa),
+            leadingIcon = R.drawable.percent,
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
+        )
+        ChaveArredondaGorjeta(
+            checked = checkedState,
+            onCheckedChange = { checkedState = it }
         )
 
         Spacer(
             modifier = Modifier.height(30.dp)
         )
-        PriceTipText(
-            text = (stringResource(R.string.valor_da_gorjeta, calculateTip(valorTextField.toDoubleOrNull() ?: 0.0, porcentagemField.toDoubleOrNull() ?: 0.0)))
+        Text(
+            stringResource(
+                R.string.valor_da_gorjeta,
+                gorjeta
+            ),
+            fontSize = 25.sp,
+            fontWeight = FontWeight.Bold
         )
 
 
@@ -115,6 +138,7 @@ fun TextFildEdited(
     onValueChange: (String) -> Unit,
     modifier: Modifier = Modifier,
     label: String,
+    leadingIcon : Int,
     keyboardOptions: KeyboardOptions
 ){
     TextField(
@@ -124,11 +148,40 @@ fun TextFildEdited(
             .fillMaxWidth(),
         label = {Text(label)},
         singleLine = true,
-        keyboardOptions = keyboardOptions
+        keyboardOptions = keyboardOptions,
+        leadingIcon = {
+            Icon(painterResource(id = leadingIcon), null)
+        }
 
 
     )
 }
+
+@Composable
+fun ChaveArredondaGorjeta(
+    modifier: Modifier = Modifier,
+    checked: Boolean = false,
+    onCheckedChange : (Boolean)-> Unit ={},
+) {
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .size(48.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            text = stringResource(R.string.arredondar_gorjeta)
+        )
+        Switch(
+            checked = checked,
+            onCheckedChange = onCheckedChange,
+            modifier= modifier
+                .fillMaxWidth()
+                .wrapContentWidth(Alignment.End)
+        )
+    }
+}
+
 
 @Composable
 fun TipText(text: String) {
@@ -147,20 +200,10 @@ fun TipText(text: String) {
     }
 }
 
-@Composable
-fun PriceTipText(text: String) {
-    Column{
-        Text(
-            fontSize = 25.sp,
-            fontWeight = FontWeight.Bold,
-            lineHeight = 35.sp,
-            color = Color(0xFFFB8C00),
-            text = text
-        )
+private fun calculateTip(valorConta: Double, porcentagem: Double = 15.0, checkedState: Boolean = false): String {
+    var gorjeta = valorConta * (porcentagem / 100)
+    if(checkedState){
+        gorjeta = kotlin.math.ceil(gorjeta)
     }
-}
-
-private fun calculateTip(valorDaConta: Double, porcentagem: Double = 15.0):String{
-    val gorjeta = valorDaConta * (porcentagem / 100)
     return NumberFormat.getCurrencyInstance().format(gorjeta)
 }

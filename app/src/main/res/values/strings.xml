@@ -4,4 +4,5 @@
     <string name="valor_da_gorjeta">Valor Da gorjeta é: %s</string>
     <string name="total_da_conta">Total da Conta</string>
     <string name="valor_da_taxa">Valor da taxa</string>
+    <string name="arredondar_gorjeta">Arredondar gorjeta</string>
 </resources>
